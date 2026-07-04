@@ -1,0 +1,36 @@
+name: Automate Preprocessing
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "german_credit_raw/**"
+      - "preprocessing/automate_*.py"
+      - ".github/workflows/preprocessing.yml"
+  workflow_dispatch:
+
+jobs:
+  preprocess:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python 3.12.7
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12.7"
+
+      - name: Install dependencies
+        run: pip install pandas scikit-learn
+
+      - name: Run automated preprocessing
+        run: |
+          python preprocessing/automate_Andri-Darnius.py \
+            --input german_credit_raw/german_credit_raw.csv \
+            --out preprocessing/german_credit_preprocessing
+
+      - name: Upload processed dataset
+        uses: actions/upload-artifact@v4
+        with:
+          name: german_credit_preprocessing
+          path: preprocessing/german_credit_preprocessing/*.csv
